@@ -82,16 +82,19 @@ export default function LoginScreen() {
                                 setErrorMsg("");
                                 setLoading(true);
                                 try {
-                                    await signIn(email.trim(), password);
-                                    // prochain step: redirect vers tabs
+                                await signIn(email.trim(), password);
+
+                                // ✅ REDIRECTION ICI
+                                router.replace("/(tabs)");
+
                                 } catch (e: any) {
-                                    setErrorMsg(e?.message || "Erreur de connexion");
+                                setErrorMsg(e?.message || "Erreur de connexion");
                                 } finally {
-                                    setLoading(false);
+                                setLoading(false);
                                 }
                             }}
                             style={{ marginTop: 18 }}
-                        />
+                            />
 
                         {/* Divider */}
                         <View style={styles.dividerRow}>

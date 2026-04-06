@@ -14,6 +14,7 @@ import {
 
 import AuthAlert from "@/components/AuthAlert";
 import AuthButton from "@/components/AuthButton";
+import BackButton from "@/components/BackButton";
 import AuthTextField from "@/components/AuthTextField";
 import theme from "@/constants/theme";
 import { signUp } from "@/services/authService";
@@ -39,6 +40,7 @@ export default function RegisterScreen() {
                     behavior={Platform.OS === "ios" ? "padding" : undefined}
                 >
                     <View style={styles.card}>
+                        <BackButton fallbackHref="/(auth)/login" />
                         {/* Logo */}
                         <View style={styles.logoWrap}>
                             <View style={styles.logoGlow} />
