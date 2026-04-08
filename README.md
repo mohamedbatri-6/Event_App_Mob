@@ -1,50 +1,49 @@
-# Welcome to your Expo app 👋
+# Event App Mobile
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Application mobile de gestion d'événements développée avec React Native et Expo.
 
-## Get started
+## Fonctionnalités implémentées
 
-1. Install dependencies
+- **Système d'Authentification** : Connexion, inscription et gestion de session sécurisées via Supabase.
+- **Flux des événements** : Affichage d'une liste dynamique et élégante de tous les événements avec un design de cartes colorées (dégradés `LinearGradient`).
+- **Détails de l'événement** : Interface complète montrant le lieu, la date, et la description de chaque événement ciblé avec grilles structurées.
+- **Système d'Inscriptions** : Les utilisateurs peuvent s'inscrire ou annuler leur participation à un événement d'un simple clic.
+- **Création et Modification** : Un formulaire complet avec sélecteur de Date/Heure natif (pour gérer la précision `timestamptz` en base) permettant l'ajout et l'édition rapide.
+- **Gestion du Profil** : Affichage personnalisé contenant l'email de l'utilisateur, son nombre total de participations et d'événements créés.
+- **Notifications (En développement)** : Notifications locales programmées lors d'une inscription (disponible en build de développement natif).
 
-   ```bash
-   npm install
-   ```
+## Choix Techniques
 
-2. Start the app
+- **App Framework** : **React Native** couplé avec le framework **Expo** pour permettre un développement cross-platform (iOS et Android) rapide et stable.
+- **Routage / Navigation** : **Expo Router** ("File-based routing") gérant la fluidité de passage d'un onglet à l'autre via le dossier `app/(tabs)`.
+- **Backend-as-a-Service** : **Supabase** (PostgreSQL) utilisé pour la persistance des données (`events`, `registrations`) et l'authentification en ligne.
+- **Interface & Expérience Utilisateur (UI/UX)** :
+  - **Design System** : Création manuelle d'un thème sombre (Dark Mode) premium sans bibliothèques encombrantes (Utilisation de StyleSheet classique).
+  - **Icônes** : Utilisation d'`@expo/vector-icons` (Ionicons) pour alléger l'application tout en ayant des visuels clairs.
+  - **Visuels & DatePickers** : Utilisation de `expo-linear-gradient` pour les couleurs et de `@react-native-community/datetimepicker` pour ne pas réinventer la roue sur la saisie horaire.
 
-   ```bash
-   npx expo start
-   ```
+## Instructions de Lancement
 
-In the output, you'll find options to open the app in a
+### 1. Prérequis
+- Avoir [Node.js](https://nodejs.org/fr/) installé.
+- Avoir un compte **Supabase** configuré avec l'URL et l'ANON KEY définies dans votre projet.
+- Avoir l'application **Expo Go** téléchargée sur votre smartphone IOS ou Android.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
+### 2. Installation des dépendances
+Ouvrez le terminal dans le dossier du projet et exécutez la commande suivante :
 ```bash
-npm run reset-project
+npm install
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+### 3. Lancer le projet
+Pour lancer l'environnement de développement :
+```bash
+npx expo start
+```
+*Il vous suffit de scanner le QR code généré qui apparaîtra dans votre terminal avec l'application Expo Go !*
 
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+### 4. Utilisation via Tunnel (Configuration de réseau restrictive)
+Si votre réseau empêche Expo Go de communiquer avec votre ordinateur en mode WLAN, lancez l'application via le tunnel (Ngrok) :
+```bash
+npx expo start --tunnel
+```
