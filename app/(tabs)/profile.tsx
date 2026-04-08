@@ -14,46 +14,54 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 
 export default function ProfileScreen() {
+    // Variables pour mémoriser l'email et le nom de la personne
     const [email, setEmail] = useState<string | null>(null);
     const [name, setName] = useState<string>("Mohamed Batri");
+    // Variables pour compter ses créations et participations
     const [createdCount, setCreatedCount] = useState(0);
     const [registeredCount, setRegisteredCount] = useState(0);
+    // Variable pour dire si on doit afficher le petit cercle de chargement
     const [loading, setLoading] = useState(true);
 
     const router = useRouter();
 
+    // Fonction qui contacte Supabase pour récupérer toutes les informations du compte
     async function loadData() {
         setLoading(true);
 
-        const {
-            data: { user },
-        } = await supabase.auth.getUser();
+        // 1. Demande qui est connecté en ce moment
+        const { data: { user } } = await supabase.auth.getUser();
 
-        if (!user) return;
+        if (!user) return; // S'il n'y a personne, on arrête tout
 
+        // 2. Récupère son email et son nom depuis ce qu'on trouve
         setEmail(user.email || null);
-        // Name can be fetched from user metadata if you have it configured.
         if (user.user_metadata?.full_name) {
             setName(user.user_metadata.full_name);
         }
 
+        // 3. Compte combien d'événements ont la signature (created_by) de cette personne
         const { count: created } = await supabase
             .from("events")
             .select("*", { count: "exact", head: true })
             .eq("created_by", user.id);
 
+        // 4. Compte pour combien d'événements cette même personne est inscrite
         const { count: registered } = await supabase
             .from("registrations")
             .select("*", { count: "exact", head: true })
             .eq("user_id", user.id);
 
+        // 5. Enregistre les chiffres pour les afficher
         setCreatedCount(created || 0);
         setRegisteredCount(registered || 0);
 
-        setLoading(false);
+        setLoading(false); // Le chargement est terminé
     }
 
+    // Fonction appelée quand on veut se déconnecter
     async function handleLogout() {
+        // Dis à Supabase de fermer la session
         const { error } = await supabase.auth.signOut();
 
         if (error) {
@@ -61,9 +69,11 @@ export default function ProfileScreen() {
             return;
         }
 
+        // Renvoie l'utilisateur vers la page de Connexion
         router.replace("/login");
     }
 
+    // Ce code s'exécute automatiquement une fois dès que la page est ouverte
     useEffect(() => {
         loadData();
     }, []);

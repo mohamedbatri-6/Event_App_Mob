@@ -1,8 +1,8 @@
 import { supabase } from "@/data/supabaseClient";
+import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import React, { useCallback, useState } from "react";
-import { Alert, Pressable, StyleSheet, Text, View, ScrollView } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import {
   cancelRegistration,
@@ -18,24 +18,30 @@ import {
 } from "@/lib/notifications";
 
 export default function EventDetailsScreen() {
+  // Permet de lire et récupérer l'ID qui a été passé dans l'URL par la page précédente
   const { id } = useLocalSearchParams();
   const router = useRouter();
 
+  // Variables pour mémoriser les informations
   const [event, setEvent] = useState<EventItem | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
-  const [registered, setRegistered] = useState(false);
+  const [registered, setRegistered] = useState(false); // Vrai si l'utilisateur est déjà inscrit
 
+  // Fonction pour charger les informations de l'événement et de l'utilisateur
   const load = useCallback(async () => {
     try {
       if (!id || typeof id !== "string") return;
 
+      // Demande au backend qui est l'utilisateur actuellement connecté
       const session = await supabase.auth.getSession();
       const uid = session.data.session?.user.id;
       setUserId(uid || null);
 
+      // Récupère l'événement visé
       const data = await getEventById(id);
       setEvent(data);
 
+      // Si quelqu'un est vu comme connecté, on vérifie dans la base s'il est déjà inscrit
       if (uid) {
         const isReg = await isUserRegistered(uid, id);
         setRegistered(isReg);
@@ -45,12 +51,14 @@ export default function EventDetailsScreen() {
     }
   }, [id]);
 
+  // Exécuter le chargement des informations dès l'ouverture de cet écran
   useFocusEffect(
     useCallback(() => {
       load();
     }, [load])
   );
 
+  // Fonction appelée quand un utilisateur veut s'inscrire
   const handleRegister = async () => {
     if (!userId || typeof id !== "string") {
       Alert.alert("Erreur", "Utilisateur non connecté.");
@@ -58,14 +66,17 @@ export default function EventDetailsScreen() {
     }
 
     try {
+      // Lance l'inscription dans la base de données
       await registerToEvent(userId, id);
-      setRegistered(true);
+      setRegistered(true); // Met à jour l'écran immédiatement pour montrer que c'est fait
 
+      // On vérifie qu'on a le droit d'envoyer des notifications au téléphone
       const granted = await requestNotificationPermission();
 
+      // Si on a l'autorisation, on fait apparaitre une petite notification
       if (granted && event) {
         await sendLocalNotification(
-          "Inscription réussie 🎉",
+          "Inscription réussie",
           `Vous êtes inscrit à ${event.title}`
         );
       }
@@ -78,12 +89,14 @@ export default function EventDetailsScreen() {
     }
   };
 
+  // Fonction appelée quand un utilisateur veut se désinscrire
   const handleCancelRegistration = async () => {
     if (!userId || typeof id !== "string") return;
 
     try {
+      // Lance l'annulation dans la base de données
       await cancelRegistration(userId, id);
-      setRegistered(false);
+      setRegistered(false); // Met à jour l'écran
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Annulation impossible.";
@@ -99,7 +112,7 @@ export default function EventDetailsScreen() {
     );
   }
 
-  // Formatting strings for display
+  // Formatage très basique pour afficher seulement la date et pas l'heure (prend les 10 premiers caractères)
   const displayDate = event.event_date.substring(0, 10);
 
   return (

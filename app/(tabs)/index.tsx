@@ -16,29 +16,37 @@ import { Ionicons } from "@expo/vector-icons";
 import * as eventService from "@/services/eventService";
 
 export default function EventsListScreen() {
+  // Outil pour naviguer entre les différentes pages de l'application
   const router = useRouter();
 
+  // Stocke la liste des événements récupérés depuis le backend
   const [events, setEvents] = useState<any[]>([]);
+  // Gère l'animation de chargement pendant qu'on contacte le serveur
   const [loading, setLoading] = useState(true);
 
+  // Fonction pour aller chercher tous les événements enregistrés
   const loadEvents = async () => {
     try {
       setLoading(true);
       const data = await eventService.getEvents();
+      // On sauvegarde les données reçues
       setEvents(data || []);
     } catch (e) {
       console.log("ERROR:", e);
     } finally {
+      // Quoi qu'il arrive, on arrête le chargement à la fin
       setLoading(false);
     }
   };
 
+  // Ce code est exécuté à chaque fois que la page est affichée à l'écran
   useFocusEffect(
     useCallback(() => {
       loadEvents();
     }, [])
   );
 
+  // Si ça charge, on affiche le petit cercle de chargement
   if (loading) {
     return (
       <View style={styles.center}>
@@ -49,7 +57,7 @@ export default function EventsListScreen() {
 
   return (
     <View style={styles.container}>
-      {/* Header */}
+      {/* En-tête : Message de bienvenue et bouton d'ajout */}
       <View style={styles.header}>
         <View>
           <Text style={styles.greeting}>Bonjour 👋</Text>
@@ -57,32 +65,35 @@ export default function EventsListScreen() {
         </View>
         <Pressable
           style={styles.addBtnContainer}
+          // On redirige vers le formulaire quand on clique sur le "+"
           onPress={() => router.push("/(tabs)/event-form")}
         >
           <Ionicons name="add-circle" size={40} color="#6B4EFF" />
         </Pressable>
       </View>
 
-      {/* Events List */}
+      {/* Liste principale des événements */}
       {events.length === 0 ? (
         <View style={styles.center}>
           <Text style={{ color: "white", marginTop: 20 }}>Aucun événement trouvé</Text>
         </View>
       ) : (
         <FlatList
-          data={events}
-          keyExtractor={(item) => item.id.toString()}
-          showsVerticalScrollIndicator={false}
+          data={events} // Les données à afficher
+          keyExtractor={(item) => item.id.toString()} // Un identifiant unique pour chaque élément
+          showsVerticalScrollIndicator={false} // Cache la barre de défilement pour faire plus propre
           renderItem={({ item, index }) => {
+            // On vérifie si l'événement est numéro pair ou impair dans la liste pour alterner la couleur (violet ou rose)
             const isPurple = index % 2 !== 0;
             const gradientColors: readonly [string, string, ...string[]] = isPurple ? ["#8B5CF6", "#6D28D9"] : ["#F472B6", "#F97316"];
 
             return (
               <Pressable
                 style={styles.cardContainer}
+                // Si on clique sur la carte, on ouvre les détails de cet événement précis
                 onPress={() => router.push(`/(tabs)/event-details?id=${item.id}`)}
               >
-                {/* Top Gradient Section */}
+                {/* Partie supérieure de la carte avec la belle couleur et l'icône */}
                 <LinearGradient colors={gradientColors} style={styles.cardTop}>
                   <Ionicons 
                     name={isPurple ? "calendar-outline" : "star-outline"} 
@@ -92,7 +103,7 @@ export default function EventsListScreen() {
                   />
                 </LinearGradient>
 
-                {/* Bottom Details Section */}
+                {/* Partie inférieure avec toutes les informations textuelles */}
                 <View style={styles.cardBottom}>
                   <Text style={styles.eventTitle}>{item.title}</Text>
                   

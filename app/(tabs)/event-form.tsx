@@ -21,19 +21,24 @@ import {
 } from "@/services/eventService";
 
 export default function EventFormScreen() {
+  // Récupère l'ID depuis les paramètres si on est en mode "modification"
   const { id } = useLocalSearchParams();
   const router = useRouter();
+  
+  // Vérifie si un ID existe pour savoir si on modifie ou si on crée un événement
   const isEditMode = typeof id === "string" && id.length > 0;
 
+  // Variables pour stocker les textes tapés par l'utilisateur
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [location, setLocation] = useState("");
   
-  // Date time state
+  // Variables pour gérer la date et le sélecteur
   const [date, setDate] = useState<Date>(new Date());
   const [mode, setMode] = useState<"date" | "time" | "datetime">("date");
   const [showPicker, setShowPicker] = useState(false);
 
+  // Fonction pour charger les informations de l'événement si on est en "modification"
   const loadEvent = useCallback(async () => {
     if (!isEditMode || typeof id !== "string") return;
 
@@ -46,17 +51,19 @@ export default function EventFormScreen() {
         setDate(new Date(event.event_date));
       }
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : "Chargement impossible.";
+      const message = error instanceof Error ? error.message : "Chargement impossible.";
       Alert.alert("Erreur", message);
     }
   }, [id, isEditMode]);
 
+  // Se lance tout seul à l'ouverture de la page pour charger les données
   useEffect(() => {
     loadEvent();
   }, [loadEvent]);
 
+  // Fonction appelée quand l'utilisateur choisit une date dans le petit calendrier
   const onDateChange = (event: any, selectedDate?: Date) => {
+    // Si l'utilisateur annule et ferme
     if (event.type === "dismissed") {
       setShowPicker(false);
       return;
@@ -65,57 +72,63 @@ export default function EventFormScreen() {
     if (selectedDate) {
       setDate(selectedDate);
       
+      // Android a besoin de deux étapes: d'abord la date, puis l'heure
       if (Platform.OS === "android") {
         if (mode === "date") {
           setShowPicker(false);
-          setMode("time");
-          setTimeout(() => setShowPicker(true), 50);
+          setMode("time"); // Prépare à demander l'heure
+          setTimeout(() => setShowPicker(true), 50); // Ouvre le choix de l'heure
         } else {
           setShowPicker(false);
-          setMode("date");
+          setMode("date"); // Remet à zero
         }
       } else {
+        // iPhone (iOS) fait tout d'un coup
         setShowPicker(false);
       }
     }
   };
 
+  // Montre le sélecteur à l'écran
   const showDatepicker = () => {
     setMode(Platform.OS === "android" ? "date" : "datetime");
     setShowPicker(true);
   };
 
+  // Fonction finale pour Sauvegarder dans la base de données
   const handleSubmit = async () => {
     try {
+      // 1. Regarder qui est connecté
       const session = await supabase.auth.getSession();
       const userId = session.data.session?.user.id;
 
       if (!userId) {
-        Alert.alert("Erreur", "Utilisateur non connecte.");
+        Alert.alert("Erreur", "Utilisateur non connecté.");
         return;
       }
 
+      // 2. Préparer les données à envoyer
       const payload = {
         title,
         description,
         location,
-        event_date: date.toISOString(),
+        event_date: date.toISOString(), // Transforme la date au bon format backend
         created_by: userId,
       };
 
+      // 3. Envoyer soit une modification, soit une création
       if (isEditMode && typeof id === "string") {
         await updateEvent(id, payload);
-        Alert.alert("Succes", "Evenement modifie.");
+        Alert.alert("Succès", "Événement modifié.");
       } else {
         await createEvent(payload);
-        Alert.alert("Succes", "Evenement cree.");
+        Alert.alert("Succès", "Événement créé.");
       }
 
+      // Retourner à la liste une fois fini
       router.replace("/(tabs)/my-events");
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : "Operation impossible.";
-      console.log("EVENT_FORM_ERROR:", message);
+      const message = error instanceof Error ? error.message : "Opération impossible.";
       Alert.alert("Erreur", message);
     }
   };
